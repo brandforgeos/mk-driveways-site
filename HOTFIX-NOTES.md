@@ -129,3 +129,10 @@ Add a receipt / bill screen (`rp`, "Add a receipt or invoice"): the single "Phot
   bucket's allowed types). Files over 15 MB (bucket limit) or of other types are skipped with an on-screen message.
 - A muted line under the buttons shows "N files added" / "N saved — add another if needed".
 Port into the source (expense/receipt form component) before the next full build.
+
+## 2026-12-06 — Customer quote page: proposal first, price after
+Customer quote page (`/q/<token>`, component with "Open the full proposal (PDF)"): when the quote has a proposal PDF and is
+still open (sent/viewed, not expired), the page shows only the title, a "Read your proposal" button and a line of text. Price
+lines, options, extras, totals, payment stages, the accept box and "Save or print as PDF" stay hidden until the customer has
+opened the proposal on that device (`localStorage hub.proposalRead.<token>`, revealed 2.5s after the tap). Quotes with no PDF,
+and accepted/declined/expired/superseded quotes, are unchanged. Applies to both companies. Port into the source.
