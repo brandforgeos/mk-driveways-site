@@ -109,7 +109,8 @@ That puts the brief back with Lewis and notifies his phone. Escape single quotes
    - Payment stages 50% deposit on booking / 50% on completion unless Lewis agreed otherwise.
    - Options the customer chooses between = separate non-optional options; add-ons = `optional: true`.
      Every option's lines × unit prices must equal its total to the penny (pick unit prices that divide, or one line qty 1).
-   - No bank details, no VAT wording (prices are all-inclusive), no brand names except Vuba (then `guarantee.vuba: true`),
+   - VAT (Lewis, 14 Dec 2026): RD is VAT registered (no. GB 534 2951 88, from 1 Jan 2027) — for RD set `"vat_registered": true`; prices on the quote are the full VAT-inclusive price, and render.py prints the ex-VAT + VAT split under each price and the VAT number in the footer. MKD is NOT VAT registered — leave `vat_registered` out, no VAT wording, prices all-inclusive.
+   - No bank details, no brand names except Vuba (then `guarantee.vuba: true`),
      never who carries out the work or that the same team does the whole job, no measurements you weren't given.
    - `included` always has "Removal of rock and buried obstructions"; unrecorded services stay in `not_included`.
    - Every quote states that images are for illustration purposes only (Lewis's standing rule, 1 Nov 2026). render.py
