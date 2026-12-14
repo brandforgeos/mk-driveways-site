@@ -17,7 +17,7 @@ FONTS = os.path.join(BRAND_DIR, 'fonts')
 
 BRANDS = {
     'RD': dict(name='Rutland Driveways & Landscaping Ltd', short='Rutland Driveways', phone='01572 344119',
-               email='info@rutlanddriveways.co.uk', web='rutlanddriveways.co.uk', company_no='17360422',
+               email='info@rutlanddriveways.co.uk', web='rutlanddriveways.co.uk', company_no='17360422', vat_no='GB 534 2951 88',
                logo='rd-logo.png', hero='rd-hero.jpg', band='rd-hero-band.jpg',
                bg='#0C0C0C', panel='#161613', panel2='#1E1F1A', ink='#F4F4EF', body='#C9C9C1', muted='#8C8C84',
                line='rgba(255,255,255,.12)', accent='#72AA23', accent_ink='#0C0C0C',
@@ -191,6 +191,7 @@ def site_line(spec):
 
 def build_html(spec):
     B = BRANDS[spec['brand']]
+    vat_on = bool(spec.get('vat_registered') and B.get('vat_no'))
     c, j = spec['customer'], spec['job']
     who = ' '.join(x for x in [c.get('first_name'), c.get('last_name')] if x) or 'The Homeowner'
     site = site_line(spec)
@@ -203,7 +204,7 @@ def build_html(spec):
 
     def page(inner, cls=''):
         n_pages[0] += 1
-        pages.append(f'<section class="page {cls}">{inner}<footer><span>{e(B["name"])} · Company no. {B["company_no"]}</span><span>{e(refrev)}</span><span class="pn">{{PN}}</span></footer></section>')
+        pages.append(f'<section class="page {cls}">{inner}<footer><span>{e(B["name"])} · Company no. {B["company_no"]}{(' · VAT no. ' + B['vat_no']) if vat_on else ''}</span><span>{e(refrev)}</span><span class="pn">{{PN}}</span></footer></section>')
 
     head = lambda kicker, title: f'<div class="kicker">{e(kicker)}</div><h1>{e(title)}</h1><div class="rule"></div>'
 
@@ -258,16 +259,20 @@ def build_html(spec):
         page(f'{head("Construction Detail", "Build-up")}{blocks}<p class="small">Diagrams are for illustration purposes only and not to scale. Colours identify each layer and are consistent across this document.</p>')
 
     # 5 investment
+    def vat_split(t):
+        ex = round(float(t) / 1.2, 2)
+        return f'<div class="vatsplit">{gbp(ex, True)} + VAT {gbp(round(float(t) - ex, 2), True)}</div>'
+
     def opt_block(o, extra=False):
         lines = ''.join(f'<tr><td>{e(l["description"])}{lnote(l)}</td><td class="r">{gbp(float(l["qty"])*float(l["unit_price"]))}</td></tr>' for l in o['lines']) if len(o['lines']) > 1 else ''
         return f'''<div class="opt {'extra' if extra else ''}"><div class="oh"><div><h3>{e(o["name"])}</h3>{f'<p class="small">{e(o["summary"])}</p>' if o.get("summary") else ''}{f'<p class="small">Programme: {e(o["duration"])}</p>' if o.get("duration") else ''}</div>
-          <div class="price">{'+' if extra else ''}{gbp(o["total"])}</div></div>{f'<table class="lines">{lines}</table>' if lines else ''}</div>'''
+          <div class="pricecol"><div class="price">{'+' if extra else ''}{gbp(o["total"])}</div>{vat_split(o["total"]) if vat_on else ''}</div></div>{f'<table class="lines">{lines}</table>' if lines else ''}</div>'''
     stage_rows = ''.join(f'<tr><td>{e(st["label"])}</td><td class="r">{float(st["pct"]):g}%</td><td class="r">{" / ".join(gbp(float(o["total"]) * float(st["pct"]) / 100, True) for o in mains)}</td></tr>' for st in spec['payment_stages'])
     page(f'''{head("Your Investment", "Price")}
       {''.join(opt_block(o) for o in mains)}
       {('<h2>Optional extras</h2>' + ''.join(opt_block(o, True) for o in extras)) if extras else ''}
       <div class="panel"><h3>Payment terms</h3><table class="lines"><tr><th>Stage</th><th class="r">%</th><th class="r">{' / '.join(e(o["name"]) for o in mains) if len(mains) > 1 else 'Amount'}</th></tr>{stage_rows}</table>
-      <p class="small">Prices are fixed and all-inclusive. The deposit is requested once a start date has been agreed with you; payment details are sent with the deposit request.</p></div>''')
+      <p class="small">{'Prices are fixed and include VAT at 20%; the amount before VAT and the VAT are shown under each price.' if vat_on else 'Prices are fixed and all-inclusive.'} The deposit is requested once a start date has been agreed with you; payment details are sent with the deposit request.</p></div>''')
 
     for v in spec.get('before_after') or []:
         if v.get('placement') == 'after_price':
@@ -345,6 +350,7 @@ def build_html(spec):
     .oh{{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}}
     .price{{font-family:{hf},serif;font-weight:{B["head_weight"]};color:{B["accent"]};font-size:20pt;white-space:nowrap}}
     .opt.extra .price{{font-size:14pt;color:{B["ink"]}}}
+    .pricecol{{text-align:right}} .vatsplit{{font-size:8pt;color:{B["muted"]};white-space:nowrap;margin-top:2px}}
     table.lines{{width:100%;border-collapse:collapse;margin-top:8px;font-size:9pt}}
     table.lines td,table.lines th{{border-top:1px solid {B["line"]};padding:5px 0;vertical-align:top;text-align:left;font-weight:300}}
     table.lines th{{color:{B["muted"]};font-weight:500;font-size:8pt;text-transform:uppercase;letter-spacing:.08em}}
