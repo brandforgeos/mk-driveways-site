@@ -136,3 +136,15 @@ still open (sent/viewed, not expired), the page shows only the title, a "Read yo
 lines, options, extras, totals, payment stages, the accept box and "Save or print as PDF" stay hidden until the customer has
 opened the proposal on that device (`localStorage hub.proposalRead.<token>`, revealed 2.5s after the tap). Quotes with no PDF,
 and accepted/declined/expired/superseded quotes, are unchanged. Applies to both companies. Port into the source.
+
+## 2026-12-23 — Today screen: swipe left to clear
+Every card and row on the Today screen (`sd`) can be swiped left to clear it; headings have "Clear all"; Undo bar for 7s; "Bring back what
+I've cleared" at the bottom. Saved per person in `public.today_cleared` (profile_id, key; RLS own rows only), cached in localStorage
+`hub.cleared.<profile>`. Display only: nothing behind the item changes (messages stay unread/held, invoices stay draft).
+- Keys carry the state, so an item returns when it changes: reply = latest message id, quote = status + job status, live job = status,
+  chase = reminder count, payments = week + amount + overdue count, owed = amounts, backup warning = day. "Things to check", Ask and held
+  messages are keyed per item, so the card returns as soon as a new one arrives.
+- New components `__useClr`, `__Sw` (swipe row/card), `__Hd` (heading + Clear all), `__Ft` (footer + Undo bar), `__wr`. `Hl`, `od` and `Tu`
+  take a `sw` prop on Today only; elsewhere they are unchanged. List limits raised so cleared rows are replaced by the next ones.
+- CSS bundle also changed (`.sw*` rules), so it was renamed too.
+Port into the source.
